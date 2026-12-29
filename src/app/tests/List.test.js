@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { generateUsers } from "../utils/data";
 import Home from "../page";
@@ -23,13 +23,18 @@ describe("List Component", () => {
   beforeEach(async () => {
     userNumber = Math.floor(Math.random() * 100) + 100;
     const mockUsers = Array.from({ length: userNumber }, (_, i) => ({
-      name: `User ${i}`,
-      email: `user${i}@example.com`,
+      id: i + 1,
+      name: `User ${i + 1}`,
+      email: `user${i + 1}@example.com`,
     }));
     generateUsers.mockReturnValue(mockUsers);
     await act(async () => {
       render(<Home />);
     });
+  });
+
+  it("calls generateUsers when rendering Home", () => {
+    expect(generateUsers).toHaveBeenCalled();
   });
 
   it("calls List component when rendering Home", () => {
@@ -64,7 +69,7 @@ describe("List Component", () => {
     );
   });
 
-  it("calls List component with correct props when search was performed", async () => {
+  it("calls List component with scroll props when search was performed", async () => {
     const input = screen.getByPlaceholderText("Search by name...");
     await userEvent.type(input, "User 50");
     await waitFor(() => {
@@ -75,7 +80,8 @@ describe("List Component", () => {
           width: ROW_WIDTH,
           rowHeight: ROW_HEIGHT,
           height: 250,
-          scrollToIndex: 50,
+          scrollToIndex: 49,
+          scrollToAlignment: "center",
         }),
         {}
       );

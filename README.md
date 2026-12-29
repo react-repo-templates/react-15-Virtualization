@@ -1,27 +1,63 @@
 # React Virtualized
 
-## Intro
+Optimize a large user list and add search. The starter already renders every user at once. Your job is to virtualize that list with `react-virtualized` and scroll to a matching name.
 
-This application is designed for displaying large lists of users.
-Your task is to optimize the rendering process and implement search functionality for this list.
-To obtain the list of users, do not delete the line `const users = generateUsers(100000);` however, you may change the number of users or the `generateUsers` if you want.
+## Getting started
 
-## Requirements:
+Work in [`src/app/page.js`](./src/app/page.js). Load users with [`generateUsers`](./src/app/utils/data.js).
 
-1. The application should work and render the component from [page](./src/app/page.js). It should display:
+The starter calls `generateUsers(100000)`. You may change that number if you want.
 
-- The text `"User List with Virtualization"` on the page;
-- An input element with the placeholder `"Search by name..."`;
-- A select element with the id `"perPage"` and the label `"Items per page:"`
-- A list of users displaying their names and emails obtained from the [`generateUsers`](./src/app/utils/data.js) function.
+Each user looks like this:
 
-2. Use the `List` component from `"react-virtualized"` to render the list of users.
-3. Not all of the users should be added to the DOM.
-4. When a user types a name into the input, information about the matching user should be displayed and centered in the view.
-5. When the user changes the value in the `"Items per page:"` select, `List` components shoud be called with the correct props to display at least the specified number of items (default should be 5 per page).
-6. The user table should have a constant `width=600` and `rowHeight=50`. However, the total height of the table should adjust based on the `Items per page` value (`height = row height * number of items`).
-7. The `rowCount` of `List` component should be determined by the number of users in the list.
+```js
+{
+  id: 1,
+  name: "User 1",
+  email: "user1@example.com",
+}
+```
 
-## Tips
+Names continue as `User 2`, `User 3`, and so on.
 
-Use the [dynamic import with no SSR](https://nextjs.org/docs/pages/building-your-application/optimizing/lazy-loading#with-no-ssr) option for components that use the `List` component.
+## Page content
+
+The page should show:
+
+- the heading `"User List with Virtualization"`
+- an input with the placeholder `"Search by name..."`
+- a select with id `"perPage"` and the label `"Items per page:"`
+- each visible user as a name and an email from `generateUsers`
+
+## List
+
+Render the users with `List` from `"react-virtualized"`.
+
+- Do not put every user in the DOM.
+- `rowCount` is the number of users in the list.
+- `width` is `600`.
+- `rowHeight` is `50`.
+- `height` is `rowHeight * items per page`.
+
+## Items per page
+
+The default is **5** items per page.
+
+When the select value changes, `List` should receive props that show at least that many items. For example, 5 items means `height={250}`, and 8 items means `height={400}`.
+
+## Search
+
+Keep the full list in `List` while searching. Do not shrink `rowCount`.
+
+When the input is not empty:
+
+1. Find the first user whose `name` includes the typed value.
+2. Pass that index to `List` as `scrollToIndex`.
+3. Pass `scrollToAlignment="center"` so the matching row is centered.
+4. The matching name and email should be visible.
+
+Example: typing `User 50` should scroll to that user. In a list that starts at `User 1`, this is index `49`.
+
+## Tip
+
+`react-virtualized` uses browser APIs. Load the component that renders `List` with [dynamic import and `ssr: false`](https://nextjs.org/docs/app/building-your-application/optimizing/lazy-loading#skipping-ssr).
